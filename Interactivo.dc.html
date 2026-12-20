@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Geva interactiva</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="c5062eaf-0fc4-4281-9a05-6ba0a7804162" data-page="Interactivo.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#060E1C}
+button,input{font-family:'Space Grotesk',sans-serif}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #E8F3FF;outline-offset:2px}
+.g-el{transform-box:fill-box;transform-origin:center}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinr{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes flicker{0%,100%{transform:scale(0.96)}35%{transform:scale(1.03)}60%{transform:scale(0.98)}}
+@keyframes ripple{from{transform:scale(0.7)}to{transform:scale(1.18)}}
+@keyframes brainPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.09);opacity:1}}
+@media (prefers-reduced-motion: reduce){.g-anim,.brain-pulse{animation:none !important}}
+.geva-chat-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.geva-msg{padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;border:1px solid #1E3A5F}
+.geva-msg.user{align-self:flex-end;background:#132B54;color:#E8F3FF}
+.geva-msg.bot{align-self:flex-start;background:#0E2040;color:#E8F3FF}
+.geva-msg small{display:block;font-size:11px;opacity:.75;margin-bottom:3px}
+.brain-pulse{animation:brainPulse 1.4s ease-in-out infinite}
+.brain-bar-track{height:8px;width:100%;border-radius:999px;background:#060E1C;border:1px solid #1E3A5F;overflow:hidden}
+.brain-chip{padding:8px 10px;border-radius:10px;background:#0E2040;border:1px solid #1E3A5F;font-size:12px;line-height:1.35}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;padding:24px;display:flex;gap:20px;background:#060E1C;color:#E8F3FF;font-family:'Inter',system-ui,sans-serif">
+
+<section style="width:390px;flex:none;box-sizing:border-box;padding:20px;border:1px solid #1E3A5F;border-radius:20px;background:#0B1830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+<p style="margin:0;align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:0.16em;color:#4FD1FF">AVATAR DE GEVA · AUTÓNOMA</p>
+<div style="position:relative;width:260px;height:260px;flex:none">
+<svg width="260" height="260" viewBox="0 0 360 360" aria-hidden="true" style="position:absolute;inset:0;display:block">
+<circle class="g-el g-anim" cx="180" cy="180" r="150" fill="none" stroke="{{accent}}" stroke-width="2" opacity="{{rippleOpacity}}" style="animation:{{rippleAnim}}"></circle>
+<circle class="g-el g-anim" cx="180" cy="180" r="170" fill="none" stroke="{{accent}}" stroke-opacity="0.75" stroke-width="2" stroke-dasharray="3 10" style="animation:{{ringAAnim}}"></circle>
+<circle class="g-el g-anim" cx="180" cy="180" r="138" fill="none" stroke="{{accent}}" stroke-width="5" stroke-linecap="round" stroke-dasharray="230 640" style="animation:{{ringBAnim}}"></circle>
+<circle class="g-el g-anim" cx="180" cy="180" r="132" fill="#4FD1FF" fill-opacity="0.35" style="animation:{{coreAnim}}"></circle>
+<circle class="g-el g-anim" cx="180" cy="180" r="118" fill="none" stroke="{{accent}}" stroke-width="4" opacity="{{barsOpacity}}" style="animation:breathe 0.8s ease-in-out infinite"></circle>
+</svg>
+<img src="./assets/d5f1ebdf7ea6fd18a85a5360d73e575b.jpg" alt="Rostro de Geva" style="position:absolute;left:50%;top:50%;width:176px;height:176px;margin:-88px 0 0 -88px;border-radius:50%;object-fit:cover;border:2px solid {{accent}}">
+</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#4FD1FF">{{statusLine}}</h2>
+<p aria-live="polite" style="margin:0;box-sizing:border-box;width:100%;min-height:70px;padding:12px 14px;border-radius:14px;background:#0E2040;font-size:14px;line-height:1.45;color:#E8F3FF">{{message}}</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+<button onClick="{{ runCycle }}" style="box-sizing:border-box;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid #2A5A8C;background:#0E2040;color:#E8F3FF;font-size:13px;font-weight:600">Ver ciclo</button>
+<button onClick="{{ toggleVoice }}" style="box-sizing:border-box;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid #2A5A8C;background:#0E2040;color:#E8F3FF;font-size:13px;font-weight:600">{{ voiceLabel }}</button>
+</div>
+</section>
+
+<main style="flex:1;min-width:0;display:flex;flex-direction:column">
+<section style="flex:1;min-height:0;box-sizing:border-box;padding:20px;border:1px solid #1E3A5F;border-radius:20px;background:#0B1830;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.12em;color:#4FD1FF">CHAT SINCRONIZADO · BD_GEVA</h2>
+<span style="font-size:12px;color:#9fb0c9">{{ neuronsCountLabel }}</span>
+</div>
+
+<div class="geva-chat-log" id="dcChatLog">
+<sc-for list="{{ chatItems }}" as="c" hint-placeholder-count="2">
+<div class="{{ c.cls }}"><small>{{ c.meta }}</small>{{ c.text }}</div>
+</sc-for>
+</div>
+
+<form onSubmit="{{ sendChat }}" style="display:flex;gap:10px;margin-top:auto">
+<input id="dcChatInput" type="text" placeholder="Escribe para hablar con Geva..." autocomplete="off" style="flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid #2A5A8C;background:#060E1C;color:#E8F3FF;font-size:14px">
+<button type="submit" style="height:46px;padding:0 20px;border-radius:12px;border:none;background:#4FD1FF;color:#04101F;font-weight:700">Enviar</button>
+</form>
+</section>
+</main>
+
+<aside style="width:330px;flex:none;box-sizing:border-box;padding:20px;border:1px solid #1E3A5F;border-radius:20px;background:#0B1830;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.12em;color:#4FD1FF">CEREBRO · COGNICIÓN</h2>
+<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:#0E2040;border:1px solid #2A5A8C;color:{{accent}}">{{ brainModeLabel }}</span>
+</div>
+
+<div style="display:flex;justify-content:center;padding:6px 0">
+<svg width="220" height="150" viewBox="0 0 220 150" aria-label="Núcleo sináptico">
+<line x1="110" y1="75" x2="36" y2="30" stroke="{{accent}}" stroke-opacity="0.35" stroke-width="1.5"></line>
+<line x1="110" y1="75" x2="184" y2="30" stroke="{{accent}}" stroke-opacity="0.35" stroke-width="1.5"></line>
+<line x1="110" y1="75" x2="32" y2="118" stroke="{{accent}}" stroke-opacity="0.35" stroke-width="1.5"></line>
+<line x1="110" y1="75" x2="188" y2="118" stroke="{{accent}}" stroke-opacity="0.35" stroke-width="1.5"></line>
+<line x1="110" y1="75" x2="110" y2="18" stroke="{{accent}}" stroke-opacity="0.35" stroke-width="1.5"></line>
+<circle cx="36" cy="30" r="7" fill="{{accent}}" opacity="0.75"></circle>
+<circle cx="184" cy="30" r="7" fill="{{accent}}" opacity="0.75"></circle>
+<circle cx="32" cy="118" r="7" fill="{{accent}}" opacity="0.75"></circle>
+<circle cx="188" cy="118" r="7" fill="{{accent}}" opacity="0.75"></circle>
+<circle cx="110" cy="18" r="7" fill="{{accent}}" opacity="0.75"></circle>
+<circle class="{{ brainPulseClass }}" cx="110" cy="75" r="28" fill="{{accent}}" fill-opacity="0.22" stroke="{{accent}}" stroke-width="2"></circle>
+<text x="110" y="79" text-anchor="middle" fill="#E8F3FF" font-size="12" font-weight="700">{{ brainConfidence }}</text>
+</svg>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#9fb0c9">
+<span>Confianza sináptica</span>
+<strong style="color:#E8F3FF">{{ brainConfidence }}</strong>
+</div>
+<div class="brain-bar-track">
+<div style="height:100%;width:{{ brainConfidencePct }};background:{{accent}};transition:width .35s ease"></div>
+</div>
+</div>
+
+<div class="brain-chip" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div>
+<small style="display:block;color:#4FD1FF;margin-bottom:2px">UBICACIÓN & HORA</small>
+<strong>{{ geoLabel }}</strong>
+</div>
+<span style="font-size:12px;font-weight:700;color:{{accent}}">{{ clockLabel }}</span>
+</div>
+
+<div class="brain-chip">
+<small style="display:block;color:#4FD1FF;margin-bottom:2px">ÚLTIMO PULSO</small>
+{{ brainLastEvent }}
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto">
+<span style="font-size:11px;letter-spacing:0.1em;color:#9fb0c9">SINAPSIS ACTIVAS</span>
+<sc-for list="{{ brainTopMatches }}" as="m" hint-placeholder-count="2">
+<div class="brain-chip">
+<strong>#{{ m.id }} · {{ m.categoria }}</strong>
+<div style="color:#9fb0c9;margin-top:2px">Score {{ m.score }}%</div>
+</div>
+</sc-for>
+</div>
+</aside>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+const FACETS = [
+  { id: 'calida', label: 'Cálida', color: '#F2A93B', line: 'Tranquilo, vamos paso a paso. Primero ordenamos lo urgente.' },
+  { id: 'ingeniosa', label: 'Ingeniosa', color: '#C4B5FD', line: 'Tengo una ruta rápida en mis neuronas para eso.' },
+  { id: 'seria', label: 'Seria', color: '#4FD1FF', line: 'Revisión completada. Aquí tienes el dato directo.' },
+  { id: 'curiosa', label: 'Curiosa', color: '#5EEAD4', line: 'Interesante consulta. ¿Quieres que cruce otra categoría?' }
+];
+
+const MODES = [
+  { id: 'reposo', label: 'Reposo' },
+  { id: 'escuchando', label: 'Escuchando' },
+  { id: 'pensando', label: 'Pensando' },
+  { id: 'hablando', label: 'Hablando' }
+];
+
+const STOPWORDS = new Set(['el','la','los','las','un','una','unos','unas','de','del','al','a','en','por','para','que','qué','es','son','y','o','u','con','sin','me','te','se','mi','tu','su']);
+
+const TZ_MAP = {
+  'America/Guayaquil': { country: 'Ecuador', city: 'Guayaquil' },
+  'America/Lima': { country: 'Perú', city: 'Lima' },
+  'America/Bogota': { country: 'Colombia', city: 'Bogotá' },
+  'America/Santiago': { country: 'Chile', city: 'Santiago' },
+  'America/Buenos_Aires': { country: 'Argentina', city: 'Buenos Aires' },
+  'America/Mexico_City': { country: 'México', city: 'Ciudad de México' },
+  'Europe/Madrid': { country: 'España', city: 'Madrid' }
+};
+
+function detectContextLocation() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Guayaquil';
+    const mapped = TZ_MAP[tz];
+    if (mapped) return { tz, country: mapped.country, city: mapped.city };
+    const parts = tz.split('/');
+    const city = (parts[parts.length - 1] || tz).replace(/_/g, ' ');
+    return { tz, country: parts[0] || 'Local', city };
+  } catch (_) {
+    return { tz: 'America/Guayaquil', country: 'Ecuador', city: 'Guayaquil' };
+  }
+}
+
+function formatClock(tz) {
+  try {
+    return new Intl.DateTimeFormat('es-EC', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).format(new Date());
+  } catch (_) {
+    return new Date().toTimeString().slice(0, 8);
+  }
+}
+
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s,]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function tokensMeaningful(s) {
+  return norm(s).replace(/,/g, ' ').split(' ').filter((w) => w.length > 1 && !STOPWORDS.has(w));
+}
+
+function autoFacetFromText(text, category) {
+  const t = norm(text + ' ' + (category || ''));
+  if (/(error|alerta|fallo|critico|peligro|bug)/.test(t)) return 'seria';
+  if (/(gracias|hola|amor|bien|feliz|genial|ayuda)/.test(t)) return 'calida';
+  if (/(codigo|sql|json|csv|red|neurona|calcula|analiza|infer)/.test(t)) return 'ingeniosa';
+  return 'curiosa';
+}
+
+function scoreNeuron(queryTokens, queryNorm, neuron) {
+  const pNorm = norm(neuron.pregunta || '').replace(/,/g, ' ');
+  const pTokens = new Set(tokensMeaningful(neuron.pregunta || ''));
+  const keys = norm(neuron.palabras_clave || '').split(',').map((k) => k.trim()).filter(Boolean);
+
+  let score = 0;
+  if (pNorm && pNorm === queryNorm) score += 1.0;
+  else if (pNorm && (queryNorm.includes(pNorm) || pNorm.includes(queryNorm))) score += 0.65;
+
+  if (queryTokens.size && pTokens.size) {
+    let inter = 0;
+    queryTokens.forEach((t) => { if (pTokens.has(t)) inter++; });
+    const union = new Set([...queryTokens, ...pTokens]).size;
+    score += (inter / union) * 0.7;
+  }
+
+  for (const k of keys) {
+    if (queryNorm === k) score += 0.5;
+    else if (queryTokens.has(k)) score += 0.3;
+    else if (k.length > 3 && queryNorm.includes(k)) score += 0.15;
+  }
+  return Math.min(1, score);
+}
+
+function smartRoute(text, neurons) {
+  const qNorm = norm(text).replace(/,/g, ' ');
+  const qTokens = new Set(tokensMeaningful(text));
+  const ranked = neurons
+    .map((n) => ({ neuron: n, score: scoreNeuron(qTokens, qNorm, n) }))
+    .filter((x) => x.score > 0.12)
+    .sort((a, b) => b.score - a.score);
+
+  const top = ranked.slice(0, 3);
+  const best = top[0] || null;
+
+  if (best && best.score >= 0.45) {
+    return {
+      type: 'directa',
+      best: best.neuron,
+      confidence: Math.round(best.score * 100),
+      reply: String(best.neuron.respuesta || ''),
+      top: top.map((t) => ({
+        id: t.neuron.id,
+        categoria: t.neuron.categoria || 'General',
+        score: Math.round(t.score * 100)
+      }))
+    };
+  }
+
+  if (top.length >= 2) {
+    const reply = `(Inferencia) ${top[0].neuron.respuesta || ''} ${top[1].neuron.respuesta || ''}`.trim();
+    return {
+      type: 'inferencia',
+      best: best.neuron,
+      confidence: Math.max(25, Math.round(best.score * 85)),
+      reply,
+      top: top.map((t) => ({
+        id: t.neuron.id,
+        categoria: t.neuron.categoria || 'General',
+        score: Math.round(t.score * 100)
+      }))
+    };
+  }
+
+  const pool = neurons.filter((n) => /interaccion/i.test(n.categoria || ''));
+  const fallback = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  return {
+    type: 'comodin',
+    best: fallback,
+    confidence: 20,
+    reply: fallback
+      ? String(fallback.respuesta || '')
+      : 'No encontré una neurona exacta todavía; puedes agregarla en Entrenamiento.',
+    top: []
+  };
+}
+
+class Component extends DCLogic {
+  constructor() {
+    super(...arguments);
+    const loc = detectContextLocation();
+    this.state = {
+      mode: 'reposo',
+      facet: 'seria',
+      voiceEnabled: true,
+      neurons: [],
+      confidence: 65,
+      brainMode: 'reposo',
+      brainEvent: 'Sincronizando con bd_geva...',
+      topMatches: [],
+      locationCtx: loc,
+      clock: formatClock(loc.tz),
+      messages: [
+        { role: 'bot', meta: 'GEVA · lista', text: 'Hola, estoy conectada a tus neuronas. Escríbeme algo.' }
+      ],
+      lastSpoken: ''
+    };
+    this.timers = [];
+    this.pollTimer = null;
+    this.clockTimer = null;
+    this._onMessage = this._onMessage.bind(this);
+    this._onStorage = this._onStorage.bind(this);
+  }
+
+  componentDidMount() {
+    window.addEventListener('message', this._onMessage);
+    window.addEventListener('storage', this._onStorage);
+    this.loadNeurons(true);
+    this.syncSharedChatFromStorage();
+    this.pollTimer = setInterval(() => this.loadNeurons(false), 6000);
+    this.clockTimer = setInterval(() => {
+      const tz = this.state.locationCtx?.tz || 'America/Guayaquil';
+      this.setState({ clock: formatClock(tz) });
+    }, 1000);
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GEVA_READY' }, window.location.origin);
+      }
+    } catch (_) {}
+  }
+
+  componentWillUnmount() {
+    this.clearTimers();
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    window.removeEventListener('message', this._onMessage);
+    window.removeEventListener('storage', this._onStorage);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  clearTimers() {
+    this.timers.forEach((t) => clearTimeout(t));
+    this.timers = [];
+  }
+
+  async loadNeurons(isInitial) {
+    try {
+      const res = await fetch('../api/get_neuronas.php', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await res.json();
+      if (res.ok && data && Array.isArray(data.data)) {
+        const prevCount = this.state.neurons.length;
+        const nextCount = data.data.length;
+        const updates = { neurons: data.data };
+        if (!isInitial && prevCount > 0 && nextCount > prevCount) {
+          updates.facet = 'curiosa';
+          updates.brainMode = 'aprendiendo';
+          updates.confidence = 88;
+          updates.brainEvent = `+${nextCount - prevCount} neurona(s) detectada(s) en bd_geva.`;
+        } else if (isInitial) {
+          updates.brainEvent = `Cargadas ${nextCount} neuronas desde bd_geva.`;
+        }
+        this.setState(updates);
+      }
+    } catch (_) {}
+  }
+
+  syncSharedChatFromStorage() {
+    try {
+      const raw = localStorage.getItem('geva_shared_chat_v1');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) {
+        this.setState({ messages: parsed.slice(-30) });
+      }
+    } catch (_) {}
+  }
+
+  persistSharedChat(messages) {
+    try {
+      localStorage.setItem('geva_shared_chat_v1', JSON.stringify(messages.slice(-30)));
+    } catch (_) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GEVA_CHAT_SYNC', messages: messages.slice(-30) }, window.location.origin);
+      }
+    } catch (_) {}
+  }
+
+  _onStorage(e) {
+    if (e.key === 'geva_shared_chat_v1') this.syncSharedChatFromStorage();
+    if (e.key === 'geva_neurons_updated_at') this.loadNeurons(false);
+  }
+
+  _onMessage(e) {
+    if (e.origin !== window.location.origin) return;
+    const d = e.data || {};
+    if (d.type === 'GEVA_SET_MODE' && d.mode) {
+      this.setState({ mode: d.mode });
+    } else if (d.type === 'GEVA_NEURONS_UPDATED') {
+      this.loadNeurons(false);
+    } else if (d.type === 'GEVA_CHAT_SYNC' && Array.isArray(d.messages)) {
+      this.setState({ messages: d.messages.slice(-30) });
+    }
+  }
+
+  speak(text) {
+    if (!this.state.voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text || ''));
+      utter.lang = 'es-EC';
+      utter.rate = 1.02;
+      utter.pitch = this.state.facet === 'calida' ? 1.08 : (this.state.facet === 'seria' ? 0.94 : 1.0);
+      utter.onend = () => {
+        this.clearTimers();
+        this.setState({ mode: 'reposo', brainMode: 'reposo' });
+      };
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  toggleVoice() {
+    const next = !this.state.voiceEnabled;
+    if (!next && window.speechSynthesis) window.speechSynthesis.cancel();
+    this.setState({ voiceEnabled: next });
+  }
+
+  async sendChat(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const input = document.getElementById('dcChatInput');
+    const text = (input && input.value ? input.value : '').trim();
+    if (!text) return;
+    input.value = '';
+
+    this.clearTimers();
+    const nextFacet = autoFacetFromText(text, '');
+    const withUser = [...this.state.messages, { role: 'user', meta: 'Tú', text }];
+    this.setState({
+      mode: 'pensando',
+      brainMode: 'analizando',
+      facet: nextFacet,
+      brainEvent: `Analizando: "${text.slice(0, 48)}"`,
+      messages: withUser
+    });
+    this.persistSharedChat(withUser);
+
+    const qContext = norm(text);
+    const loc = this.state.locationCtx || detectContextLocation();
+    const nowClock = formatClock(loc.tz);
+    let contextReply = null;
+
+    if (/(que hora es|hora actual|dime la hora|la hora)/.test(qContext)) {
+      contextReply = `Son las ${nowClock} en ${loc.city}, ${loc.country} (${loc.tz}).`;
+    } else if (/(en que pais|que pais es|pais estoy)/.test(qContext)) {
+      contextReply = `Según tu zona horaria (${loc.tz}), estás en ${loc.country}.`;
+    } else if (/(en que ciudad|que ciudad es|ciudad estoy|donde estoy)/.test(qContext)) {
+      contextReply = `Tu contexto actual marca ${loc.city}, ${loc.country} (${nowClock}).`;
+    }
+
+    if (contextReply) {
+      const withBot = [...withUser, { role: 'bot', meta: `GEVA · contexto · ${loc.city}`, text: contextReply }];
+      this.setState({
+        mode: 'hablando',
+        brainMode: 'contexto',
+        facet: 'ingeniosa',
+        confidence: 99,
+        clock: nowClock,
+        brainEvent: `Contexto: ${loc.city}, ${loc.country} · ${nowClock}`,
+        messages: withBot,
+        lastSpoken: contextReply
+      });
+      this.persistSharedChat(withBot);
+      this.speak(contextReply);
+      this.timers.push(setTimeout(() => {
+        if (!window.speechSynthesis || !window.speechSynthesis.speaking) {
+          this.setState({ mode: 'reposo', brainMode: 'reposo' });
+        }
+      }, 4000));
+
+      fetch('../api/registrar_uso.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          entrada_usuario: text,
+          respuesta_geva: contextReply,
+          neurona_id: null,
+          modo: 'interactivo',
+          faceta: 'ingeniosa',
+          confianza: 99,
+          tipo_razonamiento: 'contexto',
+          zona_horaria: loc.tz
+        })
+      }).catch(() => {});
+
+      const log = document.getElementById('dcChatLog');
+      if (log) setTimeout(() => { log.scrollTop = log.scrollHeight; }, 30);
+      return;
+    }
+
+    if (!this.state.neurons.length) await this.loadNeurons(true);
+    const analysis = smartRoute(text, this.state.neurons);
+    const match = analysis.best;
+    const finalFacet = match ? autoFacetFromText(text, match.categoria) : nextFacet;
+    const reply = analysis.reply;
+
+    const meta = analysis.type === 'directa'
+      ? `GEVA · #${match.id} · ${match.categoria} (${analysis.confidence}%)`
+      : (analysis.type === 'inferencia'
+          ? `GEVA · inferencia · #${match.id} (${analysis.confidence}%)`
+          : (match ? `GEVA · comodín · #${match.id}` : 'GEVA · sin coincidencia'));
+
+    const withBot = [...withUser, { role: 'bot', meta, text: reply }];
+
+    this.setState({
+      mode: 'hablando',
+      brainMode: analysis.type,
+      facet: finalFacet,
+      confidence: analysis.confidence,
+      topMatches: analysis.top,
+      brainEvent: analysis.type === 'comodin'
+        ? 'Sin coincidencia directa; respuesta comodín de Interacción.'
+        : `Activada #${match.id} (${analysis.type}, ${analysis.confidence}%).`,
+      messages: withBot,
+      lastSpoken: reply
+    });
+    this.persistSharedChat(withBot);
+    this.speak(reply);
+
+    this.timers.push(setTimeout(() => {
+      if (!window.speechSynthesis || !window.speechSynthesis.speaking) {
+        this.setState({ mode: 'reposo', brainMode: 'reposo' });
+      }
+    }, 4500));
+
+    fetch('../api/registrar_uso.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        entrada_usuario: text,
+        respuesta_geva: reply,
+        neurona_id: match ? match.id : null,
+        modo: 'interactivo',
+        faceta: finalFacet,
+        confianza: analysis.confidence,
+        tipo_razonamiento: analysis.type,
+        zona_horaria: loc.tz
+      })
+    }).catch(() => {});
+
+    const log = document.getElementById('dcChatLog');
+    if (log) setTimeout(() => { log.scrollTop = log.scrollHeight; }, 30);
+  }
+
+  runCycle() {
+    this.clearTimers();
+    this.setState({ mode: 'escuchando', brainMode: 'escucha', brainEvent: 'Escuchando señal de entrada...' });
+    this.timers = [
+      setTimeout(() => this.setState({ mode: 'pensando', brainMode: 'analizando', brainEvent: 'Cruzando sinapsis en bd_geva...' }), 1400),
+      setTimeout(() => {
+        const line = 'Ciclo activo: conectada a bd_geva y lista para responder.';
+        this.setState({ mode: 'hablando', brainMode: 'directa', confidence: 92, lastSpoken: line, brainEvent: 'Ciclo cognitivo completado.' });
+        this.speak(line);
+      }, 2800),
+      setTimeout(() => this.setState({ mode: 'reposo', brainMode: 'reposo' }), 7500)
+    ];
+  }
+
+  renderVals() {
+    const ANIM = {
+      reposo: { a: 'spin 50s linear infinite', b: 'spinr 30s linear infinite', c: 'breathe 4s ease-in-out infinite', r: 'none', ro: 0, bars: 0, say: 'Lista cuando tú lo estés.' },
+      escuchando: { a: 'spin 50s linear infinite', b: 'spinr 10s linear infinite', c: 'breathe 2s ease-in-out infinite', r: 'ripple 2s ease-out infinite', ro: 0.5, bars: 0, say: 'Te escucho…' },
+      pensando: { a: 'spin 4s linear infinite', b: 'spinr 2.5s linear infinite', c: 'flicker 1.2s ease-in-out infinite', r: 'none', ro: 0, bars: 0, say: 'Consultando neuronas…' },
+      hablando: { a: 'spin 20s linear infinite', b: 'spinr 12s linear infinite', c: 'breathe 0.8s ease-in-out infinite', r: 'none', ro: 0, bars: 1, say: null }
+    };
+    const mode = this.state.mode;
+    const facet = FACETS.find((x) => x.id === this.state.facet) || FACETS[2];
+    const a = ANIM[mode] || ANIM.reposo;
+    const modeLabel = (MODES.find((m) => m.id === mode) || MODES[0]).label;
+    const lastBot = [...this.state.messages].reverse().find((m) => m.role === 'bot');
+    const spokenLine = this.state.lastSpoken || (lastBot ? lastBot.text : facet.line);
+    const conf = Math.max(0, Math.min(100, Number(this.state.confidence) || 0));
+    const loc = this.state.locationCtx || detectContextLocation();
+
+    return {
+      accent: facet.color,
+      ringAAnim: a.a,
+      ringBAnim: a.b,
+      coreAnim: a.c,
+      rippleAnim: a.r,
+      rippleOpacity: a.ro,
+      barsOpacity: a.bars,
+      statusLine: modeLabel + ' · ' + facet.label,
+      message: mode === 'hablando' ? spokenLine : a.say,
+      voiceLabel: this.state.voiceEnabled ? 'Voz: ON' : 'Voz: OFF',
+      neuronsCountLabel: this.state.neurons.length ? `${this.state.neurons.length} neuronas` : 'BD sincronizada',
+      brainModeLabel: String(this.state.brainMode || 'reposo').toUpperCase(),
+      brainConfidence: `${conf}%`,
+      brainConfidencePct: `${conf}%`,
+      brainPulseClass: (mode === 'pensando' || this.state.brainMode === 'aprendiendo') ? 'brain-pulse' : '',
+      brainLastEvent: this.state.brainEvent,
+      brainTopMatches: this.state.topMatches,
+      geoLabel: `${loc.city} · ${loc.country}`,
+      clockLabel: this.state.clock || formatClock(loc.tz),
+      runCycle: () => this.runCycle(),
+      toggleVoice: () => this.toggleVoice(),
+      sendChat: (ev) => this.sendChat(ev),
+      chatItems: this.state.messages.map((m) => ({
+        cls: m.role === 'user' ? 'geva-msg user' : 'geva-msg bot',
+        meta: m.meta,
+        text: m.text
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
